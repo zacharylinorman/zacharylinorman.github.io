@@ -1,103 +1,131 @@
-// Builds the jungle map from the project lists: every <li data-camp="x,y"> becomes a camp,
-// and the route visits them in page order (Jungle Kingdom first, then the rest).
+// The hero constellation is built from the page itself: every element with data-star="x,y"
+// becomes a star, and stars in the same data-group are joined in page order.
 (() => {
   const NS = "http://www.w3.org/2000/svg";
-  const map = document.getElementById("map");
-  const campsG = document.getElementById("camps");
-  const route = document.getElementById("route");
-  const tip = document.getElementById("tip");
-  if (!map || !campsG || !route || !tip) return;
-
-  const items = [...document.querySelectorAll("[data-camp]")].map((li) => {
-    const [x, y] = li.dataset.camp.split(",").map(Number);
-    return { li, x, y, id: li.id, name: li.querySelector("h3").textContent.trim(), jk: !!li.closest(".products") };
-  });
-
-  // Catmull-Rom through the camps, as cubic Beziers.
-  const pts = items.map(({ x, y }) => [x, y]);
-  const seg = (i) => {
-    const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    return `C${c1.map((n) => n.toFixed(2))} ${c2.map((n) => n.toFixed(2))} ${p2}`;
-  };
-  let d = `M${pts[0]}`;
-  const cum = [0];
-  const probe = document.createElementNS(NS, "path");
-  route.parentNode.appendChild(probe);
-  for (let i = 0; i < pts.length - 1; i++) {
-    d += " " + seg(i);
-    probe.setAttribute("d", d);
-    cum.push(probe.getTotalLength());
-  }
-  probe.remove();
-  route.setAttribute("d", d);
-  const total = cum[cum.length - 1] || 1;
-  map.style.setProperty("--len", total.toFixed(2));
-
-  const DRAW = 2.4, START = 0.2;
-  const rows = new Map();
-  items.forEach((it, i) => {
-    const a = document.createElementNS(NS, "a");
-    a.setAttribute("href", "#" + it.id);
-    a.setAttribute("class", "camp " + (it.jk ? "jk" : "side"));
-    a.setAttribute("aria-label", it.name);
-    a.style.setProperty("--d", (START + (DRAW * cum[i]) / total).toFixed(2) + "s");
-    a.innerHTML =
-      `<circle class="hit" cx="${it.x}" cy="${it.y}" r="4.5"/>` +
-      `<circle class="ring" cx="${it.x}" cy="${it.y}" r="4.2"/>` +
-      `<circle class="dot" cx="${it.x}" cy="${it.y}" r="2.1"/>`;
-    campsG.appendChild(a);
-    it.camp = a;
-    rows.set(it.li, it);
-  });
-
-  const label = tip.querySelector("text");
-  const box = tip.querySelector("rect");
-  let current = null;
-  const show = (it) => {
-    if (current && current !== it) hide(current);
-    current = it;
-    it.camp.classList.add("on");
-    it.li.classList.add("on");
-    label.textContent = it.name;
-    label.setAttribute("x", 0);
-    label.setAttribute("y", 0);
-    const b = label.getBBox();
-    const pad = 1.3;
-    let x = it.x + 5.2;
-    if (x + b.width + pad > 98) x = it.x - 5.2 - b.width;
-    const y = it.y + b.height / 2 - 0.9;
-    label.setAttribute("x", x.toFixed(2));
-    label.setAttribute("y", y.toFixed(2));
-    const nb = label.getBBox();
-    box.setAttribute("x", (nb.x - pad).toFixed(2));
-    box.setAttribute("y", (nb.y - pad * 0.7).toFixed(2));
-    box.setAttribute("width", (nb.width + pad * 2).toFixed(2));
-    box.setAttribute("height", (nb.height + pad * 1.4).toFixed(2));
-    tip.classList.add("on");
-  };
-  const hide = (it) => {
-    it.camp.classList.remove("on");
-    it.li.classList.remove("on");
-    if (current === it) { tip.classList.remove("on"); current = null; }
-  };
-
-  items.forEach((it) => {
-    it.camp.addEventListener("pointerenter", () => show(it));
-    it.camp.addEventListener("pointerleave", () => hide(it));
-    it.camp.addEventListener("focus", () => show(it));
-    it.camp.addEventListener("blur", () => hide(it));
-    it.li.addEventListener("pointerenter", () => show(it));
-    it.li.addEventListener("pointerleave", () => hide(it));
-    it.li.addEventListener("focusin", () => show(it));
-    it.li.addEventListener("focusout", () => hide(it));
-  });
-
-  // Play the route once, then settle into the dashed trail.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduce) {
-    map.classList.add("play");
-    route.addEventListener("animationend", () => { map.classList.remove("play"); map.classList.add("done"); }, { once: true });
+  const sky = document.getElementById("sky");
+  const svg = sky && sky.querySelector("svg");
+
+  if (svg) {
+    const el = (name, attrs, parent) => {
+      const n = document.createElementNS(NS, name);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(n);
+      return n;
+    };
+
+    const defs = el("defs", {}, null);
+    svg.insertBefore(defs, svg.firstChild);
+    const glow = el("radialGradient", { id: "glow" }, defs);
+    el("stop", { offset: "0", "stop-color": "#c9a15e", "stop-opacity": ".55" }, glow);
+    el("stop", { offset: "1", "stop-color": "#c9a15e", "stop-opacity": "0" }, glow);
+
+    // Background dust: fixed pseudo-random positions so the sky looks the same on every visit.
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const dust = document.getElementById("dust");
+    for (let i = 0; i < 80; i++) {
+      const c = el("circle", { cx: (rand() * 100).toFixed(2), cy: (rand() * 100).toFixed(2), r: (0.12 + rand() * 0.28).toFixed(2), opacity: (0.12 + rand() * 0.4).toFixed(2) }, dust);
+      if (i % 4 === 0) { c.setAttribute("class", "tw"); c.style.setProperty("--t", (rand() * 4).toFixed(2) + "s"); }
+    }
+
+    const items = [...document.querySelectorAll("[data-star]")].map((node) => {
+      const [x, y] = node.dataset.star.split(",").map(Number);
+      const h = node.querySelector("h2, h3");
+      return { node, x, y, group: node.dataset.group, name: h ? h.textContent.trim() : node.id };
+    });
+
+    const groups = {};
+    items.forEach((it) => (groups[it.group] = groups[it.group] || []).push(it));
+    const closed = { labs: true };
+    const start = { jk: 0.25, labs: 0.75, me: 1.05 };
+    const lines = document.getElementById("lines");
+    const starsG = document.getElementById("stars");
+
+    for (const g in groups) {
+      const pts = groups[g];
+      const d = pts.map((p, i) => (i ? "L" : "M") + p.x + "," + p.y).join(" ") + (closed[g] ? " Z" : "");
+      const path = el("path", { d, class: "cline" }, lines);
+      const len = path.getTotalLength();
+      path.style.setProperty("--len", len.toFixed(2));
+      path.style.strokeDasharray = len.toFixed(2);
+      path.style.setProperty("--d", (start[g] || 0) + "s");
+      // Each star appears when its line reaches it.
+      let run = 0;
+      pts.forEach((p, i) => {
+        if (i) run += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+        p.delay = (start[g] || 0) + 1.4 * (run / (len || 1));
+      });
+    }
+
+    const tip = document.getElementById("tip");
+    const label = tip.querySelector("text");
+    const box = tip.querySelector("rect");
+    svg.appendChild(tip);
+    let current = null;
+
+    const hide = (it) => {
+      it.star.classList.remove("on");
+      it.node.classList.remove("on");
+      if (current === it) { tip.classList.remove("on"); current = null; }
+    };
+    const show = (it) => {
+      if (current && current !== it) hide(current);
+      current = it;
+      it.star.classList.add("on");
+      it.node.classList.add("on");
+      label.textContent = it.name;
+      label.setAttribute("x", 0);
+      label.setAttribute("y", 0);
+      const b = label.getBBox();
+      let x = it.x + 3.6;
+      if (x + b.width + 1.2 > 99) x = it.x - 3.6 - b.width;
+      label.setAttribute("x", x.toFixed(2));
+      label.setAttribute("y", (it.y + 0.95).toFixed(2));
+      const nb = label.getBBox();
+      box.setAttribute("x", (nb.x - 1.1).toFixed(2));
+      box.setAttribute("y", (nb.y - 0.7).toFixed(2));
+      box.setAttribute("width", (nb.width + 2.2).toFixed(2));
+      box.setAttribute("height", (nb.height + 1.4).toFixed(2));
+      tip.classList.add("on");
+    };
+
+    items.forEach((it) => {
+      const a = el("a", { href: "#" + it.node.id, class: "star", "aria-label": it.name }, starsG);
+      a.style.setProperty("--d", it.delay.toFixed(2) + "s");
+      el("circle", { class: "hit", cx: it.x, cy: it.y, r: 3.4 }, a);
+      el("circle", { class: "halo", cx: it.x, cy: it.y, r: 3.2 }, a);
+      el("circle", { class: "core", cx: it.x, cy: it.y, r: 0.95 }, a);
+      it.star = a;
+      a.addEventListener("pointerenter", () => show(it));
+      a.addEventListener("pointerleave", () => hide(it));
+      a.addEventListener("focus", () => show(it));
+      a.addEventListener("blur", () => hide(it));
+      it.node.addEventListener("pointerenter", () => show(it));
+      it.node.addEventListener("pointerleave", () => hide(it));
+      it.node.addEventListener("focusin", () => show(it));
+      it.node.addEventListener("focusout", () => hide(it));
+    });
+
+    if (!reduce) sky.classList.add("play");
   }
+
+  // Scroll reveals. List items stagger slightly.
+  const reveals = [...document.querySelectorAll("[data-reveal]")];
+  reveals.forEach((n) => {
+    const list = n.parentElement;
+    if (list && (list.matches(".products") || list.matches(".index"))) {
+      const i = [...list.children].indexOf(n);
+      n.style.setProperty("--i", ((i % 3) * 0.08).toFixed(2) + "s");
+    }
+  });
+  // Browsers with scroll timelines reveal in CSS; the observer is only the fallback.
+  if (window.CSS && CSS.supports("animation-timeline: view()")) return;
+  if (!("IntersectionObserver" in window)) { reveals.forEach((n) => n.classList.add("in")); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.08 });
+  reveals.forEach((n) => io.observe(n));
 })();
