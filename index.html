@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zachary Li Norman</title>
+<meta name="description" content="Zachary Li Norman, founder of Jungle Kingdom, a coaching platform for League of Legends junglers. Projects, tools and games.">
+<meta property="og:title" content="Zachary Li Norman">
+<meta property="og:description" content="Founder of Jungle Kingdom. Projects, tools and games.">
+<meta property="og:url" content="https://zacharylinorman.com/">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top wrap">
+  <a class="mark" href="/" aria-label="Zachary Li Norman, home"><img src="/favicon.svg" alt="" width="28" height="28"></a>
+  <nav aria-label="Sections">
+    <a href="#jungle-kingdom">Jungle Kingdom</a>
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero wrap" aria-labelledby="name">
+  <div class="intro">
+    <h1 id="name"><span>Zachary</span> <span>Li Norman</span></h1>
+    <p class="lede">Founder of <a href="https://junglekingdom.gg">Jungle Kingdom</a>, a coaching platform for League of Legends junglers. Math-CS graduate of UC San Diego.</p>
+    <p class="actions">
+      <a class="btn" href="#projects">See projects</a>
+      <a class="quiet" href="https://github.com/zacharylinorman">GitHub</a>
+    </p>
+  </div>
+
+  <figure class="map" id="map">
+    <svg viewBox="0 0 100 100" role="group" aria-labelledby="map-cap">
+      <defs><clipPath id="field"><rect x="1" y="1" width="98" height="98" rx="5"/></clipPath></defs>
+      <rect class="ground" x="1" y="1" width="98" height="98" rx="5"/>
+      <g clip-path="url(#field)">
+      <path class="river" d="M4,4 C22,18 34,38 50,50 S78,82 96,96"/>
+      <circle class="base" cx="1" cy="99" r="17"/>
+      <circle class="base" cx="99" cy="1" r="17"/>
+      <path class="lane" d="M8,88 L8,14 Q8,8 14,8 L88,8"/>
+      <path class="lane" d="M12,92 L86,92 Q92,92 92,86 L92,12"/>
+      <path class="lane" d="M15,85 L85,15"/>
+      </g>
+      <path class="route" id="route" d=""/>
+      <g id="camps"></g>
+      <g class="tip" id="tip" aria-hidden="true"><rect rx="1.2"/><text></text></g>
+    </svg>
+    <figcaption id="map-cap">Each project is a jungle camp. Filled camps are Jungle Kingdom, hollow ones are everything else.</figcaption>
+  </figure>
+</section>
+
+<section class="jk wrap" id="jungle-kingdom" aria-labelledby="jk-h">
+  <div class="jk-text">
+    <h2 id="jk-h">Jungle Kingdom</h2>
+    <p>Coaching for League of Legends junglers, with the numbers to show it works. Members link their account, get reviewed by coaches and see whether they are actually climbing. I founded it and lead product and engineering.</p>
+    <p><a href="https://junglekingdom.gg">junglekingdom.gg</a></p>
+  </div>
+  <div class="shots">
+    <figure class="shot shot-a"><img src="/assets/img/jk.webp" width="1200" height="533" alt="The junglekingdom.gg home page: Members climb. We measured it." loading="lazy"><figcaption>junglekingdom.gg</figcaption></figure>
+    <figure class="shot shot-b"><img src="/assets/img/crg.webp" width="1200" height="533" alt="CoolRiftGames: five League of Legends puzzles every day." loading="lazy"><figcaption>CoolRiftGames</figcaption></figure>
+  </div>
+
+  <ul class="products" aria-label="Jungle Kingdom products">
+    <li id="p-platform" data-camp="57,86"><h3><a href="https://junglekingdom.gg">junglekingdom.gg</a></h3><p>Coaching, match scoring, a VOD library and improvement tracking.</p><span class="kind">Web</span></li>
+    <li id="p-crg" data-camp="53,77"><h3><a href="https://coolriftgames.com">CoolRiftGames</a></h3><p>Five new League puzzles every day, plus quizzes and trainers.</p><span class="kind">Web</span></li>
+    <li id="p-smite" data-camp="47,66"><h3>Smite Trainer</h3><p>A timing minigame built from clips of real games.</p><span class="kind">Web</span></li>
+    <li id="p-hud" data-camp="25,64"><h3>Jungle HUD</h3><p>Desktop companion that records games and runs in-game coaching overlays.</p><span class="kind">Desktop</span></li>
+    <li id="p-pen" data-camp="24,52"><h3>Rift Pen</h3><p>Draw, highlight and zoom over anything on screen while reviewing.</p><span class="kind">Desktop</span></li>
+    <li id="p-remote" data-camp="15,45"><h3>Rift Remote</h3><p>One friend shares a screen, the other takes the controls.</p><span class="kind">Desktop</span></li>
+    <li id="p-vod" data-camp="30,33"><h3>VOD Mode</h3><p>Browser extension that clears the clutter off YouTube and Twitch VODs.</p><span class="kind">Extension</span></li>
+  </ul>
+</section>
+
+<section class="builds wrap" id="projects" aria-labelledby="b-h">
+  <h2 id="b-h">Other things I've built</h2>
+  <ol class="index" reversed aria-label="Personal projects, newest first">
+    <li id="p-fleet" data-camp="43,14"><h3>Claude Fleet</h3><p>Desktop and iPhone app that keeps track of my AI coding sessions.</p><time>2026</time></li>
+    <li id="p-motion" data-camp="47,24"><h3>Motion Studio</h3><p>Renders motion-design videos frame by frame, cut to a generated score.</p><time>2026</time></li>
+    <li id="p-equip" data-camp="53,35"><h3>Equip Idle</h3><p>A pixel-art idle RPG about collecting and enhancing gear.</p><time>2026</time></li>
+    <li id="p-quant" data-camp="75,36"><h3>Quant</h3><p>A trading bot that runs one strategy unchanged in backtest, paper and live.</p><time>2026</time></li>
+    <li id="p-voice" data-camp="76,48"><h3>VoiceStudio</h3><p>Text to speech, dictation and voice cloning on your own computer or phone.</p><time>2026</time></li>
+    <li id="p-mines" data-camp="85,55"><h3><a href="https://github.com/zacharylinorman/Minesweeper-Shapes">Minesweeper Shapes</a></h3><p>Mobile Minesweeper on triangle and other non-square boards.</p><time>2021</time></li>
+    <li id="p-peh" data-camp="70,67"><h3><a href="https://github.com/zacharylinorman/Peh">Peh</a></h3><p>Mobile arcade game. Dodge the falling Pehnemies.</p><time>2021</time></li>
+  </ol>
+</section>
+
+<section class="about wrap" id="about" aria-labelledby="a-h">
+  <img class="me" src="/assets/img/me.webp" width="400" height="400" alt="Zachary Li Norman" loading="lazy">
+  <div>
+    <h2 id="a-h">About</h2>
+    <p>I started programming by writing Minecraft mods in Java and never stopped building. I studied Mathematics-Computer Science at UC San Diego, then started Jungle Kingdom.</p>
+    <p>Away from the keyboard: piano, anime, audiobooks and Shaolin Kung Fu.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <p>Zachary Li Norman, 2026</p>
+  <p><a href="https://github.com/zacharylinorman">GitHub</a> <a href="https://junglekingdom.gg">Jungle Kingdom</a></p>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
