@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Join on Wanna Go?</title>
+<meta property="og:title" content="You're invited to a group on Wanna Go?">
+<meta property="og:description" content="Save the spots you find on Instagram and TikTok together.">
+<style>
+/* One centered card: what this is, the button that opens the app, and the code as a fallback */
+:root{
+  --bg:#FFF5F6; --surface:#FFFFFF; --ink:#24161A; --muted:#7A626A; --line:#F1D9DE;
+  --accent:#F43F6D; --accent-ink:#FFFFFF;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#170E11; --surface:#22161A; --ink:#F6E9EC; --muted:#B79AA2; --line:#3A262C;
+  --accent:#FF5C85; --accent-ink:#FFFFFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#170E11; --surface:#22161A; --ink:#F6E9EC; --muted:#B79AA2; --line:#3A262C;
+  --accent:#FF5C85; --accent-ink:#FFFFFF; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+main{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 24px;text-align:center}
+.icon{width:72px;height:72px;border-radius:17px;background:linear-gradient(135deg,#FF9F43,#F43F6D 55%,#8E3BE6);display:grid;place-items:center;margin:0 auto 18px}
+h1{font:700 24px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0;color:var(--muted)}
+.open{display:block;margin:24px 0 0;padding:15px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:17px;text-decoration:none}
+.code{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);font-size:14px}
+.code b{display:block;margin-top:4px;color:var(--ink);font:600 26px/1.2 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em}
+.missing{display:none}
+.bad .open,.bad .code,.bad .lede{display:none}
+.bad .missing{display:block}
+</style>
+</head>
+<body>
+<main>
+  <div class="icon" aria-hidden="true">
+    <svg width="34" height="42" viewBox="0 0 34 42"><path fill="#fff" d="M17 0C7.6 0 0 7.4 0 16.6 0 28 17 42 17 42s17-14 17-25.4C34 7.4 26.4 0 17 0Z"/><text x="17" y="23" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif" font-weight="800" font-size="17" fill="#F43F6D">?</text></svg>
+  </div>
+  <h1>You're invited to a group on Wanna Go?</h1>
+  <p class="lede">Save the spots you find on Instagram and TikTok together.</p>
+  <p class="missing">This invite link is missing its code. Ask for a new one.</p>
+  <a class="open" id="open" href="wannago://join/">Open in Wanna Go?</a>
+  <p class="code">Or enter this code in the app<b id="code"></b></p>
+</main>
+<script>
+  // Codes are letters and digits; anything else means a mangled link.
+  const code = (new URLSearchParams(location.search).get("code") || "").trim().toUpperCase();
+  if (/^[A-Z0-9]{4,32}$/.test(code)) {
+    document.getElementById("code").textContent = code;
+    document.getElementById("open").href = "wannago://join/" + code;
+  } else {
+    document.querySelector("main").classList.add("bad");
+  }
+</script>
+</body>
+</html>

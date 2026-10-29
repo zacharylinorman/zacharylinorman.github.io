@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["XG3H34SDJF.com.zacharylinorman.wannago"],
+        "components": [{ "/": "/wannago/join/*", "comment": "Wanna Go? group invites" }]
+      }
+    ]
+  }
+}
