@@ -3,7 +3,7 @@
 # (config: /etc/caddy/sites/zacharylinorman.com.caddy).
 # Ships the committed files only, so commit first. Usage: ./deploy.sh
 set -euo pipefail
-HOST="${ZLN_HOST:-root@209.50.53.89}"
+HOST="${ZLN_HOST:-root@152.44.36.129}"
 KEY="${ZLN_KEY:-${UPCLOUD_SSH_KEY:-$HOME/Downloads/UPCLOUD_SSH_KEY}}"
 DEST=/srv/sites/zacharylinorman.com
 cd "$(dirname "$0")"
